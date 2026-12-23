@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -54,12 +55,30 @@ public class MainActivity extends Activity {
     private void setup(String heading, String subtitle) {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(22, 26, 22, 26);
+        root.setPadding(18, 22, 18, 24);
         root.setBackgroundColor(BG);
-        root.addView(text("🛡  Mobile Guardian Pro", 24, Color.WHITE, true));
-        root.addView(text(heading, 21, Color.rgb(80, 190, 255), true));
-        root.addView(text(subtitle, 14, Color.LTGRAY, false));
-        status = text("● جاهز", 14, GREEN, true);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.HORIZONTAL);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        TextView shield = text("🛡", 30, GREEN, true);
+        shield.setGravity(Gravity.CENTER);
+        shield.setBackground(round(Color.rgb(12, 53, 75), 18));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(58, 58);
+        sp.setMargins(0, 0, 12, 0);
+        brand.addView(shield, sp);
+        LinearLayout brandWords = new LinearLayout(this);
+        brandWords.setOrientation(LinearLayout.VERTICAL);
+        brandWords.addView(text("MOBILE GUARDIAN", 17, Color.WHITE, true));
+        brandWords.addView(text("PRO  •  حماية الهاتف", 12, GREEN, true));
+        brand.addView(brandWords);
+        root.addView(brand);
+        TextView headingView = text(heading, 23, Color.WHITE, true);
+        headingView.setPadding(0, 22, 0, 3);
+        root.addView(headingView);
+        root.addView(text(subtitle, 13, Color.LTGRAY, false));
+        status = text("● النظام جاهز", 13, GREEN, true);
+        status.setPadding(14, 10, 14, 10);
+        status.setBackground(round(Color.rgb(10, 55, 53), 14));
         root.addView(status);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -73,13 +92,15 @@ public class MainActivity extends Activity {
     private void card(String title, String description, Runnable action) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(18, 14, 18, 14);
-        box.setBackgroundColor(PANEL);
+        box.setPadding(18, 15, 18, 15);
+        box.setBackground(round(PANEL, 18));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, 8, 0, 8);
         box.setLayoutParams(lp);
-        box.addView(text(title, 18, Color.WHITE, true));
-        box.addView(text(description, 13, Color.LTGRAY, false));
+        TextView titleView = text(title, 17, Color.WHITE, true);
+        titleView.setPadding(0, 2, 0, 7);
+        box.addView(titleView);
+        box.addView(text(description, 13, Color.rgb(190, 207, 226), false));
         box.setOnClickListener(v -> action.run());
         content.addView(box);
     }
@@ -92,15 +113,39 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
-        setup("لوحة الحماية الرئيسية", "أدوات واضحة لمراجعة أمان هاتف Android");
-        card("🔎 فحص التطبيقات والصلاحيات", "اعرف التطبيقات التي تطلب الكاميرا والميكروفون والموقع وغيرها.", () -> scanApps());
-        card("📶 حالة اتصال Wi‑Fi والإنترنت", "اعرض نوع الاتصال وحالة الشبكة وعنوان IP المحلي المتاح.", () -> showNetwork());
-        card("🔵 إعدادات Bluetooth", "افتح إعدادات Bluetooth لمراجعة الأجهزة المقترنة وإدارتها.", () -> openSettings("bluetooth"));
-        card("🔐 إعدادات أمان الهاتف", "افتح صفحة أمان Android الرسمية على جهازك.", () -> openSecurity());
-        card("ℹ️ حدود الحماية", "تعرّف ما يستطيع التطبيق فحصه وما لا تسمح به قيود Android.", () -> showAbout());
-        TextView foot = text("تنبيه: لا يوجد تطبيق يستطيع ضمان منع جميع الاختراقات. هذا التطبيق يعرض معلومات متاحة للنظام ولا يتجسس على التطبيقات.", 12, Color.LTGRAY, false);
-        foot.setPadding(4, 18, 4, 10);
+        setup("مركز الأمان", "لوحة تحكم واضحة لمراجعة أمان هاتفك");
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(20, 20, 20, 20);
+        hero.setBackground(round(Color.rgb(9, 57, 79), 22));
+        hero.addView(text("هاتفك تحت المراجعة", 20, Color.WHITE, true));
+        hero.addView(text("ابدأ بفحص التطبيقات والصلاحيات الحساسة لمعرفة ما تطلبه التطبيقات من هاتفك.", 14, Color.rgb(214, 235, 245), false));
+        Button start = new Button(this);
+        start.setText("ابدأ الفحص الآن  ←");
+        start.setTextColor(Color.WHITE);
+        start.setBackgroundTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        start.setOnClickListener(v -> scanApps());
+        hero.addView(start);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
+        hp.setMargins(0, 16, 0, 14);
+        content.addView(hero, hp);
+        content.addView(text("أدوات الحماية", 19, Color.WHITE, true));
+        card("🔎  فحص التطبيقات والصلاحيات", "راجع صلاحيات الكاميرا والميكروفون والموقع والرسائل وجهات الاتصال.", () -> scanApps());
+        card("📶  الشبكة والاتصال", "اعرف نوع اتصال الهاتف وعنوان IP المحلي وافتح إعدادات Wi‑Fi.", () -> showNetwork());
+        card("🔵  أجهزة Bluetooth", "افتح إعدادات Bluetooth لمراجعة الأجهزة المقترنة وإدارتها.", () -> openSettings("bluetooth"));
+        card("🔐  أمان Android", "انتقل إلى إعدادات الأمان الرسمية في هاتفك.", () -> openSecurity());
+        card("📘  دليل الحماية", "اقرأ شرحًا عربيًا لما يستطيع التطبيق فحصه وحدود النظام.", () -> showAbout());
+        TextView foot = text("مهم: ظهور صلاحية حساسة لا يعني أن التطبيق مخترق أو ضار. راجع سبب استخدامها قبل اتخاذ أي إجراء.", 12, Color.rgb(190,207,226), false);
+        foot.setPadding(5, 18, 5, 12);
         content.addView(foot);
+    }
+
+    private android.graphics.drawable.GradientDrawable round(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius * getResources().getDisplayMetrics().density);
+        d.setStroke(1, Color.rgb(35, 67, 96));
+        return d;
     }
 
     private void scanApps() {
